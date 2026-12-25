@@ -4,7 +4,7 @@ A mais nova em cima.
 
 | Data | O que mudou | Branch / PR | Situação |
 |---|---|---|---|
-| 25/12/2026 | Seleção de ano em Gastos, Salários e Relatórios (#3) | `fix/filtro-por-ano` | Commit local, aguardando push |
+| 25/12/2026 | Seleção de ano em Gastos, Salários e Relatórios (#3) | `fix/filtro-por-ano` | PR aberto, aguardando merge |
 
 ## Verificação
 
