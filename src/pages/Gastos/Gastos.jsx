@@ -14,7 +14,8 @@ import PageSkeleton from '../../components/ui/Skeleton'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import { CATEGORIAS, rotuloCategoria, corHexCategoria } from '../../constants/categorias'
 import { FORMAS_PAGAMENTO, FORMA_QUE_PARCELA, rotuloFormaPagamento } from '../../constants/formasPagamento'
-import { formatarDataCompleta, MESES } from '../../utils/data'
+import { formatarDataCompleta } from '../../utils/data'
+import FiltroPeriodo from '../../components/ui/FiltroPeriodo'
 import { useUsuario } from '../../context/UsuarioContext'
 
 const FORM_VAZIO = { categoria: '', valor: '', descricao: '', data: '', formaPagamento: '', totalParcelas: '' }
@@ -35,6 +36,7 @@ export default function Gastos() {
 
   // Filtros de busca
   const [mesFilter, setMesFilter] = useState(new Date().getMonth() + 1)
+  const [anoFilter, setAnoFilter] = useState(new Date().getFullYear())
   const [categoriaFilter, setCategoriaFilter] = useState('')
 
   /*
@@ -64,16 +66,16 @@ export default function Gastos() {
    * todos para filtrar no browser desperdiça banda e memória. O backend
    * já tem a query JPQL parametrizada para isso.
    *
-   * useEffect com [mesFilter]: recarrega automaticamente quando o mês muda.
+   * useEffect com [mesFilter, anoFilter]: recarrega quando o período muda.
    * O filtro de categoria é aplicado localmente (já que os dados do mês
    * já estão carregados — evitamos uma nova chamada de rede para cada
    * mudança de categoria).
    */
   useEffect(() => {
     fetchGastos()
-    // Reseta o filtro de categoria ao mudar o mês, evitando estado inconsistente
+    // Reseta o filtro de categoria ao mudar o período, evitando estado inconsistente
     setCategoriaFilter('')
-  }, [mesFilter])
+  }, [mesFilter, anoFilter])
 
   useEffect(() => {
     fetchParcelamentos()
@@ -99,8 +101,7 @@ export default function Gastos() {
        */
       const params = new URLSearchParams()
       params.append('mes', mesFilter)
-      // O ano atual é implícito — pode ser parametrizado futuramente
-      params.append('ano', new Date().getFullYear())
+      params.append('ano', anoFilter)
 
       const response = await api.get(`/gastos/filtrar?${params.toString()}`)
       setGastos(response.data)
@@ -250,16 +251,7 @@ export default function Gastos() {
 
       {/* Filtros — mês consulta o servidor, categoria filtra localmente */}
       <div className="flex gap-4 flex-wrap">
-        <Select
-          label="Mês"
-          value={mesFilter}
-          onChange={(e) => setMesFilter(Number(e.target.value))}
-          className="w-40"
-        >
-          {MESES.map((mes) => (
-            <option key={mes.numero} value={mes.numero}>{mes.nome}</option>
-          ))}
-        </Select>
+        <FiltroPeriodo mes={mesFilter} ano={anoFilter} onMesChange={setMesFilter} onAnoChange={setAnoFilter} />
         <Select
           label="Categoria"
           value={categoriaFilter}

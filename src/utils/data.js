@@ -14,6 +14,15 @@ export const MESES = [
   { nome: 'Dezembro', numero: 12 },
 ]
 
+const ANOS_ANTERIORES = 3
+const ANOS_SEGUINTES = 1
+
+// O ano seguinte entra para consultar parcelas futuras do cartão
+export function anosDisponiveis(anoAtual = new Date().getFullYear()) {
+  const total = ANOS_ANTERIORES + ANOS_SEGUINTES + 1
+  return Array.from({ length: total }, (_, i) => anoAtual - ANOS_ANTERIORES + i)
+}
+
 export function formatarDataCurta(data) {
   const parsed = new Date(`${data}T00:00:00`)
   if (Number.isNaN(parsed.getTime())) return data
