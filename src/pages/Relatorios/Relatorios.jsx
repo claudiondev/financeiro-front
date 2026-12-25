@@ -5,35 +5,33 @@ import api, { extrairMensagemErro } from '../../services/api'
 import PageHeader from '../../components/ui/PageHeader'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
-import Select from '../../components/ui/Select'
+import FiltroPeriodo from '../../components/ui/FiltroPeriodo'
 import ProgressBar from '../../components/ui/ProgressBar'
 import SaldoDisplay from '../../components/ui/SaldoDisplay'
 import TooltipRecibo from '../../components/ui/TooltipRecibo'
 import EmptyState from '../../components/ui/EmptyState'
 import PageSkeleton from '../../components/ui/Skeleton'
 import { rotuloCategoria, corHexCategoria } from '../../constants/categorias'
-import { MESES } from '../../utils/data'
 
 export default function Relatorios() {
   const [relatorio, setRelatorio] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [mesSelected, setMesSelected] = useState(new Date().getMonth() + 1)
+  const [anoSelected, setAnoSelected] = useState(new Date().getFullYear())
 
   /*
-   * Recarrega o relatório sempre que o mês selecionado mudar.
-   * useEffect com dependência [mesSelected] garante que cada troca de mês
+   * Recarrega o relatório sempre que o período selecionado mudar.
+   * useEffect com [mesSelected, anoSelected] garante que cada troca
    * dispara uma nova requisição — sem isso, o filtro seria puramente decorativo.
    */
   useEffect(() => {
     fetchRelatorio()
-  }, [mesSelected])
+  }, [mesSelected, anoSelected])
 
   const fetchRelatorio = async () => {
     setLoading(true)
     try {
-      const ano = new Date().getFullYear()
-
       /*
        * Endpoint correto: /gastos/relatorio (não /gastos/categorias).
        *
@@ -45,7 +43,7 @@ export default function Relatorios() {
        *   - totalEntradas
        *   - totalSaidas
        */
-      const response = await api.get(`/gastos/relatorio?mes=${mesSelected}&ano=${ano}`)
+      const response = await api.get(`/gastos/relatorio?mes=${mesSelected}&ano=${anoSelected}`)
       setRelatorio(response.data)
       setError('')
     } catch (err) {
@@ -80,7 +78,7 @@ export default function Relatorios() {
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `relatorio-financeiro-${mesSelected}.csv`
+    a.download = `relatorio-financeiro-${anoSelected}-${String(mesSelected).padStart(2, '0')}.csv`
     a.click()
     window.URL.revokeObjectURL(url)
   }
@@ -104,15 +102,7 @@ export default function Relatorios() {
     return (
       <div className="space-y-6">
         <PageHeader title="Relatórios">
-          <Select
-            label="Selecionar Mês"
-            value={mesSelected}
-            onChange={(e) => setMesSelected(Number(e.target.value))}
-          >
-            {MESES.map(mes => (
-              <option key={mes.numero} value={mes.numero}>{mes.nome}</option>
-            ))}
-          </Select>
+          <FiltroPeriodo mes={mesSelected} ano={anoSelected} onMesChange={setMesSelected} onAnoChange={setAnoSelected} />
         </PageHeader>
 
         {error ? (
@@ -147,15 +137,7 @@ export default function Relatorios() {
   return (
     <div className="space-y-6">
       <PageHeader title="Relatórios">
-        <Select
-          label="Selecionar Mês"
-          value={mesSelected}
-          onChange={(e) => setMesSelected(Number(e.target.value))}
-        >
-          {MESES.map(mes => (
-            <option key={mes.numero} value={mes.numero}>{mes.nome}</option>
-          ))}
-        </Select>
+        <FiltroPeriodo mes={mesSelected} ano={anoSelected} onMesChange={setMesSelected} onAnoChange={setAnoSelected} />
         <Button onClick={handleExportCSV}>
           <Download size={18} />
           Exportar CSV

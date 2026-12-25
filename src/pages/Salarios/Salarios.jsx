@@ -6,13 +6,13 @@ import PageHeader from '../../components/ui/PageHeader'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
-import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
 import SaldoDisplay from '../../components/ui/SaldoDisplay'
 import EmptyState from '../../components/ui/EmptyState'
 import PageSkeleton from '../../components/ui/Skeleton'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
-import { formatarDataCompleta, MESES } from '../../utils/data'
+import { formatarDataCompleta } from '../../utils/data'
+import FiltroPeriodo from '../../components/ui/FiltroPeriodo'
 import { useUsuario } from '../../context/UsuarioContext'
 
 const FORM_VAZIO = { valor: '', comissao: '', adicional: '', descricao: '', data: '' }
@@ -43,13 +43,14 @@ export default function Salarios() {
 
   // Mesmo padrão de Gastos.jsx: mês atual por padrão, meses anteriores ficam só no histórico
   const [mesFilter, setMesFilter] = useState(new Date().getMonth() + 1)
+  const [anoFilter, setAnoFilter] = useState(new Date().getFullYear())
 
   useEffect(() => {
     fetchSalarios()
-  }, [mesFilter])
+  }, [mesFilter, anoFilter])
 
   /*
-   * Busca os salários do usuário autenticado, filtrados pelo mês selecionado.
+   * Busca os salários do usuário autenticado, filtrados pelo período selecionado.
    *
    * O endpoint correto é GET /salario/filtrar (singular "salario"), conforme
    * mapeado em SalarioController com @RequestMapping("/salario").
@@ -59,8 +60,7 @@ export default function Salarios() {
     try {
       const params = new URLSearchParams()
       params.append('mes', mesFilter)
-      // O ano atual é implícito — pode ser parametrizado futuramente
-      params.append('ano', new Date().getFullYear())
+      params.append('ano', anoFilter)
 
       const response = await api.get(`/salario/filtrar?${params.toString()}`)
       setSalarios(response.data)
@@ -150,16 +150,7 @@ export default function Salarios() {
         </Button>
       </PageHeader>
 
-      <Select
-        label="Mês"
-        value={mesFilter}
-        onChange={(e) => setMesFilter(Number(e.target.value))}
-        className="w-40"
-      >
-        {MESES.map((mes) => (
-          <option key={mes.numero} value={mes.numero}>{mes.nome}</option>
-        ))}
-      </Select>
+      <FiltroPeriodo mes={mesFilter} ano={anoFilter} onMesChange={setMesFilter} onAnoChange={setAnoFilter} />
 
       <Card className="p-6">
         <p className="label-uppercase text-text-secondary mb-2">Total Recebido no Mês</p>
