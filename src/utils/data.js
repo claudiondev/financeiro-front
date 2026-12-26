@@ -23,6 +23,11 @@ export function anosDisponiveis(anoAtual = new Date().getFullYear()) {
   return Array.from({ length: total }, (_, i) => anoAtual - ANOS_ANTERIORES + i)
 }
 
+// toISOString() usaria UTC e, à noite, devolveria o dia seguinte
+export function hojeLocal() {
+  return new Date().toLocaleDateString('en-CA')
+}
+
 export function formatarDataCurta(data) {
   const parsed = new Date(`${data}T00:00:00`)
   if (Number.isNaN(parsed.getTime())) return data

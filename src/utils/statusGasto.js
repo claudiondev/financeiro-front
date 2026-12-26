@@ -1,5 +1,7 @@
+import { hojeLocal } from './data'
+
 // Gasto comum não ganha selo: parcela futura do cartão já nasce como paga na API
-export function statusDoGasto(gasto, hoje = new Date().toLocaleDateString('en-CA')) {
+export function statusDoGasto(gasto, hoje = hojeLocal()) {
   if (!gasto.pago) {
     return gasto.data < hoje
       ? { rotulo: 'Atrasado', variante: 'danger' }

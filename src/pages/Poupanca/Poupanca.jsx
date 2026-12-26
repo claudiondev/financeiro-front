@@ -12,7 +12,7 @@ import SaldoDisplay from '../../components/ui/SaldoDisplay'
 import EmptyState from '../../components/ui/EmptyState'
 import PageSkeleton from '../../components/ui/Skeleton'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
-import { formatarDataCompleta } from '../../utils/data'
+import { formatarDataCompleta, hojeLocal } from '../../utils/data'
 import { useUsuario } from '../../context/UsuarioContext'
 
 const STATUS_INFO = {
@@ -22,7 +22,8 @@ const STATUS_INFO = {
 }
 
 const FORM_VAZIO = { nome: '', valorAlvo: '', prazo: '' }
-const APORTE_VAZIO = { valor: '', data: new Date().toISOString().slice(0, 10) }
+// Função, e não constante: a data é a do momento em que o formulário abre
+const aporteVazio = () => ({ valor: '', data: hojeLocal() })
 
 export default function Poupanca() {
   const { usuario } = useUsuario()
@@ -38,7 +39,7 @@ export default function Poupanca() {
 
   // Aporte é um fluxo separado do de criar/editar meta — modal próprio, mais enxuto
   const [metaParaAporte, setMetaParaAporte] = useState(null)
-  const [aporteForm, setAporteForm] = useState(APORTE_VAZIO)
+  const [aporteForm, setAporteForm] = useState(aporteVazio)
   const [enviandoAporte, setEnviandoAporte] = useState(false)
 
   useEffect(() => {
@@ -97,7 +98,6 @@ export default function Poupanca() {
     try {
       await api.post(`/metas-economia/${metaParaAporte.id}/aportes`, aporteForm)
       setMetaParaAporte(null)
-      setAporteForm(APORTE_VAZIO)
       await fetchMetas()
     } catch (err) {
       setError(extrairMensagemErro(err, 'Erro ao registrar aporte'))
@@ -191,7 +191,10 @@ export default function Poupanca() {
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => setMetaParaAporte(meta)}
+                  onClick={() => {
+                    setAporteForm(aporteVazio())
+                    setMetaParaAporte(meta)
+                  }}
                   disabled={modoDemo}
                   title={modoDemo ? 'Desabilitado no modo demo' : undefined}
                 >
