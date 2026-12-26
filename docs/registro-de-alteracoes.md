@@ -4,9 +4,15 @@ A mais nova em cima.
 
 | Data | O que mudou | Branch / PR | Situação |
 |---|---|---|---|
-| 25/12/2026 | Seleção de ano em Gastos, Salários e Relatórios (#3) | `fix/filtro-por-ano` | PR aberto, aguardando merge |
+| 25/12/2026 | Contas atrasadas de meses anteriores em Contas Fixas e no alerta do Resumo (financeiro#5, etapa 1) | `fix/contas-atrasadas` | PR aberto, aguardando merge |
+| 25/12/2026 | Seleção de ano em Gastos, Salários e Relatórios (#3) | `fix/filtro-por-ano` | Em produção |
 
 ## Verificação
+
+**25/12/2026, contas atrasadas**
+- Verificado: `npm run build`; listar e pagar em navegador, contra um backend local.
+- Não verificado: celular real e produção.
+- Publicação: depois do backend.
 
 **25/12/2026, #3**
 - Verificado: `npm run build`; troca de ano nas três telas em navegador, contra um backend local.

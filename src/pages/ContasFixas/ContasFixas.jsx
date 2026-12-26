@@ -15,6 +15,7 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import { CATEGORIAS, rotuloCategoria } from '../../constants/categorias'
 import { formatarDataCompleta } from '../../utils/data'
 import { useUsuario } from '../../context/UsuarioContext'
+import { listarContasAtrasadas } from '../../services/contasService'
 
 const STATUS_INFO = {
   PAGO: { label: 'Pago', badge: 'accent' },
@@ -29,6 +30,7 @@ export default function ContasFixas() {
   const { usuario } = useUsuario()
   const modoDemo = usuario?.demo
   const [contas, setContas] = useState([])
+  const [atrasadas, setAtrasadas] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -49,6 +51,7 @@ export default function ContasFixas() {
       const response = await api.get('/gastos-fixos')
       setContas(response.data)
       setError('')
+      setAtrasadas(await listarContasAtrasadas())
     } catch (err) {
       setError(extrairMensagemErro(err, 'Erro ao carregar contas fixas'))
     } finally {
@@ -150,6 +153,35 @@ export default function ContasFixas() {
       {error && (
         <Card className="border-negative border-opacity-30 p-4 text-negative text-sm">
           {error}
+        </Card>
+      )}
+
+      {atrasadas.length > 0 && (
+        <Card className="p-6 border-negative border-opacity-30">
+          <h2 className="label-uppercase text-negative mb-1">Atrasadas de meses anteriores</h2>
+          <div className="divide-y divide-border">
+            {atrasadas.map((item) => (
+              <div key={item.gastoId} className="flex flex-wrap items-center gap-3 py-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-text-primary text-sm font-medium truncate">{item.descricao}</p>
+                  <p className="text-text-secondary text-xs">
+                    {rotuloCategoria(item.categoria)} · venceu em{' '}
+                    <span className="font-mono tabular-nums">{formatarDataCompleta(item.dataVencimento)}</span>
+                  </p>
+                </div>
+                <SaldoDisplay valor={Number(item.valor)} className="font-bold text-text-primary" />
+                <Button
+                  variant="outline"
+                  onClick={() => handleMarcarComoPago(item.gastoId)}
+                  disabled={modoDemo}
+                  title={modoDemo ? 'Desabilitado no modo demo' : undefined}
+                >
+                  <CheckCircle2 size={16} />
+                  Marcar como pago
+                </Button>
+              </div>
+            ))}
+          </div>
         </Card>
       )}
 
