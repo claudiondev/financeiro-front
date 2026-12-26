@@ -4,10 +4,16 @@ A mais nova em cima.
 
 | Data | O que mudou | Branch / PR | Situação |
 |---|---|---|---|
-| 25/12/2026 | Contas atrasadas de meses anteriores em Contas Fixas e no alerta do Resumo (financeiro#5, etapa 1) | `fix/contas-atrasadas` | PR aberto, aguardando merge |
+| 26/12/2026 | Pago e pendente em Gastos, com totais e pagamento (#4) | `fix/pago-pendente-gastos` | PR aberto, aguardando merge |
+| 25/12/2026 | Contas atrasadas de meses anteriores em Contas Fixas e no alerta do Resumo (financeiro#5, etapa 1) | `fix/contas-atrasadas` | Em produção |
 | 25/12/2026 | Seleção de ano em Gastos, Salários e Relatórios (#3) | `fix/filtro-por-ano` | Em produção |
 
 ## Verificação
+
+**26/12/2026, #4**
+- Verificado: `npm run build`; selo, totais e pagamento em navegador, contra um backend local.
+- Não verificado: celular real e produção.
+- Publicação: só front.
 
 **25/12/2026, contas atrasadas**
 - Verificado: `npm run build`; listar e pagar em navegador, contra um backend local.
