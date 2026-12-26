@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Trash2, Plus, Pencil, AlertTriangle, X } from 'lucide-react'
+import { Trash2, Plus, Pencil, AlertTriangle, X, CheckCircle2 } from 'lucide-react'
 import Modal from '../../components/Modal'
 import api, { extrairMensagemErro } from '../../services/api'
 import PageHeader from '../../components/ui/PageHeader'
@@ -16,6 +16,9 @@ import { CATEGORIAS, rotuloCategoria, corHexCategoria } from '../../constants/ca
 import { FORMAS_PAGAMENTO, FORMA_QUE_PARCELA, rotuloFormaPagamento } from '../../constants/formasPagamento'
 import { formatarDataCompleta } from '../../utils/data'
 import FiltroPeriodo from '../../components/ui/FiltroPeriodo'
+import Badge from '../../components/ui/Badge'
+import { marcarGastoComoPago } from '../../services/contasService'
+import { statusDoGasto, somarPorPagamento } from '../../utils/statusGasto'
 import { useUsuario } from '../../context/UsuarioContext'
 
 const FORM_VAZIO = { categoria: '', valor: '', descricao: '', data: '', formaPagamento: '', totalParcelas: '' }
@@ -54,6 +57,7 @@ export default function Gastos() {
    * resetado para null (fecha o modal).
    */
   const [gastoParaDeletar, setGastoParaDeletar] = useState(null)
+  const [gastoParaPagar, setGastoParaPagar] = useState(null)
 
   // Aviso não bloqueante do Assistente quando o gasto criado estoura/aproxima o orçamento da categoria
   const [avisoOrcamento, setAvisoOrcamento] = useState(null)
@@ -184,11 +188,24 @@ export default function Gastos() {
     }
   }
 
+  const handlePagar = async () => {
+    const { id } = gastoParaPagar
+    setGastoParaPagar(null)
+    try {
+      await marcarGastoComoPago(id)
+      await fetchGastos()
+    } catch (err) {
+      setError(extrairMensagemErro(err, 'Erro ao marcar como pago'))
+    }
+  }
+
   // Filtragem local por categoria (dentro do mês já carregado do servidor)
   const categoriasDoMes = [...new Set(gastos.map((g) => g.categoria))]
   const gastosExibidos = categoriaFilter
     ? gastos.filter((g) => g.categoria === categoriaFilter)
     : gastos
+
+  const totais = somarPorPagamento(gastosExibidos)
 
   // Parcelar só faz sentido no crédito (mesma regra validada no backend)
   const podeParcelar = formData.formaPagamento === FORMA_QUE_PARCELA
@@ -271,6 +288,17 @@ export default function Gastos() {
         </Card>
       )}
 
+      <div className="grid grid-cols-2 gap-4">
+        <Card className="p-4">
+          <p className="label-uppercase text-text-secondary mb-1">Pago</p>
+          <SaldoDisplay valor={totais.pago} className="text-xl font-bold text-text-primary" />
+        </Card>
+        <Card className="p-4">
+          <p className="label-uppercase text-text-secondary mb-1">Pendente</p>
+          <SaldoDisplay valor={totais.pendente} className="text-xl font-bold text-warning" />
+        </Card>
+      </div>
+
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
         <table className="w-full">
@@ -286,11 +314,14 @@ export default function Gastos() {
           </thead>
           <tbody>
             {gastosExibidos.length > 0 ? (
-              gastosExibidos.map((gasto) => (
+              gastosExibidos.map((gasto) => {
+                const status = statusDoGasto(gasto)
+                return (
                 <tr key={gasto.id} className="border-b border-border hover:bg-background transition-colors">
                   <td className="px-6 py-4 text-text-secondary text-sm font-mono tabular-nums">{formatarDataCompleta(gasto.data)}</td>
                   <td className="px-6 py-4">
                     <p className="text-text-primary text-sm font-medium">{gasto.descricao || '-'}</p>
+                    {status && <Badge variant={status.variante} className="mt-1">{status.rotulo}</Badge>}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
@@ -315,6 +346,17 @@ export default function Gastos() {
                   </td>
                   <td className="px-6 py-4 text-center">
                     <div className="flex items-center justify-center gap-1">
+                      {!gasto.pago && (
+                        <button
+                          onClick={() => setGastoParaPagar(gasto)}
+                          disabled={modoDemo}
+                          className="text-positive hover:bg-accent-50 p-2 rounded transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                          title={modoDemo ? 'Desabilitado no modo demo' : 'Marcar como pago'}
+                          aria-label="Marcar como pago"
+                        >
+                          <CheckCircle2 size={16} />
+                        </button>
+                      )}
                       <button
                         onClick={() => abrirEdicao(gasto)}
                         disabled={modoDemo}
@@ -334,7 +376,8 @@ export default function Gastos() {
                     </div>
                   </td>
                 </tr>
-              ))
+                )
+              })
             ) : (
               <tr>
                 <td colSpan="6">
@@ -356,6 +399,16 @@ export default function Gastos() {
         }
         onCancel={() => setGastoParaDeletar(null)}
         onConfirm={handleDelete}
+      />
+
+      <ConfirmDialog
+        isOpen={gastoParaPagar !== null}
+        title="Marcar como pago"
+        message={`Confirma o pagamento de "${gastoParaPagar?.descricao}"? Não é possível desfazer.`}
+        confirmLabel="Marcar como pago"
+        confirmVariant="primary"
+        onCancel={() => setGastoParaPagar(null)}
+        onConfirm={handlePagar}
       />
 
       {/* Modal de criação/edição de gasto — o mesmo form serve para os dois casos */}
