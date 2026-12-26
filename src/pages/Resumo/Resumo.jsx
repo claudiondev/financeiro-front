@@ -9,6 +9,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import PageSkeleton from '../../components/ui/Skeleton'
 import { rotuloCategoria, corHexCategoria } from '../../constants/categorias'
 import { formatarDataCurta } from '../../utils/data'
+import { listarContasAtrasadas } from '../../services/contasService'
 import texturaGuilhoche from '../../assets/textura-guilhoche.jpg'
 
 function LinhaCategoria({ categoria, valor, percentual }) {
@@ -41,6 +42,7 @@ export default function Resumo() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [contasVencendo, setContasVencendo] = useState([])
+  const [contasAtrasadas, setContasAtrasadas] = useState([])
 
   useEffect(() => {
     const fetchResumo = async () => {
@@ -72,8 +74,17 @@ export default function Resumo() {
       }
     }
 
+    const fetchContasAtrasadas = async () => {
+      try {
+        setContasAtrasadas(await listarContasAtrasadas())
+      } catch {
+        setContasAtrasadas([])
+      }
+    }
+
     fetchResumo()
     fetchContasVencendo()
+    fetchContasAtrasadas()
   }, [])
 
   if (loading) {
@@ -90,6 +101,7 @@ export default function Resumo() {
 
   if (!resumo) return null
 
+  const totalContasEmAlerta = contasVencendo.length + contasAtrasadas.length
   const saldoValor = Number(resumo.saldo || 0)
   const entradaValor = Number(resumo.totalSalario || 0)
   const saidaValor = Number(resumo.totalGasto || 0)
@@ -110,15 +122,15 @@ export default function Resumo() {
     <div className="space-y-6">
       <PageHeader title="Resumo Financeiro" />
 
-      {contasVencendo.length > 0 && (
+      {totalContasEmAlerta > 0 && (
         <Link
           to="/contas-fixas"
           className="flex items-center gap-2 text-sm font-medium text-warning bg-orange-50 border border-warning border-opacity-30 rounded-lg px-4 py-3 hover:bg-orange-100 transition-colors"
         >
           <span aria-hidden="true">⚠</span>
-          {contasVencendo.length === 1
+          {totalContasEmAlerta === 1
             ? '1 conta fixa vencendo ou atrasada'
-            : `${contasVencendo.length} contas fixas vencendo ou atrasadas`}
+            : `${totalContasEmAlerta} contas fixas vencendo ou atrasadas`}
           <span className="ml-auto text-xs underline flex-shrink-0">Ver Contas Fixas →</span>
         </Link>
       )}
