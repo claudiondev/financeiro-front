@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import api from '../../services/api'
+import api, { extrairMensagemErro } from '../../services/api'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
 import TelaAutenticacao from '../../components/TelaAutenticacao'
@@ -37,18 +37,7 @@ export default function Cadastro() {
       await api.post('/auth/registrar', { nome: nome || null, email, senha })
       navigate('/login')
     } catch (error) {
-      /*
-       * O backend retorna strings simples. Exemplos:
-       *   409 → "E-mail já cadastrado."
-       *   400 → mensagem de validação do @Valid
-       *
-       * Exibimos a mensagem do backend diretamente quando disponível.
-       * O fallback genérico cobre erros de rede ou respostas inesperadas.
-       */
-      const mensagemBackend = error.response?.data
-      setErro(typeof mensagemBackend === 'string' && mensagemBackend
-        ? mensagemBackend
-        : 'Erro ao realizar cadastro. Tente novamente.')
+      setErro(extrairMensagemErro(error, 'Erro ao realizar cadastro. Tente novamente.'))
     } finally {
       setLoading(false)
     }
