@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import api from '../../services/api'
+import api, { extrairMensagemErro } from '../../services/api'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
 import TelaAutenticacao from '../../components/TelaAutenticacao'
@@ -23,17 +23,7 @@ export default function Login() {
       localStorage.setItem('token', response.data)
       navigate('/resumo')
     } catch (error) {
-      /*
-       * O backend retorna strings simples (não objetos com campo "message").
-       * Exemplo: "Credenciais inválidas" com status 401.
-       *
-       * error.response.data já é a string de erro — usamos diretamente.
-       * O fallback garante uma mensagem amigável se a resposta vier vazia.
-       */
-      const mensagemBackend = error.response?.data
-      setErro(typeof mensagemBackend === 'string' && mensagemBackend
-        ? mensagemBackend
-        : 'Não foi possível fazer login. Verifique suas credenciais.')
+      setErro(extrairMensagemErro(error, 'Não foi possível fazer login. Verifique suas credenciais.'))
     } finally {
       setLoading(false)
     }

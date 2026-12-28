@@ -39,11 +39,17 @@ api.interceptors.request.use((config) => {
  *
  * Em ambos os casos, remove o token do localStorage e redireciona para login.
  * Isso garante que o usuário não fique "preso" com um token inválido.
+ *
+ * As rotas /auth ficam de fora: nelas o 401 é senha errada, e recarregar a página apagaria
+ * a mensagem de erro.
  */
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 || error.response?.status === 403) {
+    const status = error.response?.status
+    const sessaoInvalida = (status === 401 || status === 403) && !error.config?.url?.startsWith('/auth/')
+
+    if (sessaoInvalida) {
       localStorage.removeItem('token')
       window.location.href = '/login'
     }
